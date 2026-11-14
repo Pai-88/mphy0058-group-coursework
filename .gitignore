@@ -1,0 +1,8 @@
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+# Word lock files
+~$*
+# Too big for GitHub (over 100 MB): download data.zip from Moodle and put the video in data/
+data/video_of_finger.MOV
