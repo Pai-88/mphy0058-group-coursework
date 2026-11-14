@@ -1,0 +1,49 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.54cm]{geometry}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../figures/}}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{1.5em}
+
+% Marks text that still has to be written. Nothing red may be left at submission.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries MPHY0058 Group Coursework: Signal and Image Processing}\\[6pt]
+  {\large Measuring heart rate from an optical sensor and a camera}\\[10pt]
+  \begin{tabular}{ll}
+    \toprule
+    Name & GitHub username \\
+    \midrule
+    Paing Hein Htet & \texttt{Pai-88} \\
+    Susanna Law & \texttt{susannalaw} \\
+    Sina Ahani & \texttt{prince-of-pars} \\
+    Soby Elankeeran & \texttt{Sobyyyy} \\
+    Sam Mueller Canonico & \texttt{sammuellercanonico} \\
+    \bottomrule
+  \end{tabular}\\[8pt]
+  Repository: \url{https://github.com/Pai-88/mphy0058-group-coursework}
+\end{center}
+
+% One file per section. Edit only your own file.
+\input{sections/1_introduction}
+\input{sections/2_problem1}
+\input{sections/3_problem2}
+\input{sections/4_evaluation}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}

@@ -6,3 +6,13 @@ __pycache__/
 ~$*
 # Too big for GitHub (over 100 MB): download data.zip from Moodle and put the video in data/
 data/video_of_finger.MOV
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+*.fls
+*.fdb_latexmk

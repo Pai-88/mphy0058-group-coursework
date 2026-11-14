@@ -1,0 +1,76 @@
+\section{Problem 1: Heart rate from the optical sensor signal}
+
+The data are a recording of light reflected from a finger, an optical technique
+known as photoplethysmography~\cite{allen2007}. The file was loaded with
+\texttt{pandas.read\_csv}, with the column names set manually because it has no
+header row. It contains 913 samples over 30.4\,s, a sampling rate of about
+30\,Hz. The time step varies slightly (0.033 to 0.034\,s) because the timestamps
+are rounded, so the signal was treated as uniformly sampled at the mean rate.
+Figure~\ref{fig:signal} shows the signal against time. It is a wave that rises
+and falls about once per second, which suggests a heart rate close to 60\,bpm.
+Counting the beats by eye gives 26 beat intervals in 28.1\,s, or about 55 to
+56\,bpm.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.82\textwidth]{signal_vs_time.png}
+  \caption{Optical sensor signal against time.}
+  \label{fig:signal}
+\end{figure}
+
+Figure~\ref{fig:signal} also shows that the baseline of the signal drifts
+downward during the first 5\,s. This drift is not caused by the heartbeat.
+Because it changes slowly, it adds low-frequency content that could be mistaken
+for the pulse, so it was removed with a linear detrend
+(\texttt{scipy.signal.detrend}) before the frequency analysis. A Hann window
+(\texttt{numpy.hanning}) was then applied, because the recording starts and ends
+part-way through a beat and this causes spectral leakage~\cite{harris1978}.
+
+The heart rate was found with a Fast Fourier Transform
+(\texttt{numpy.fft.rfft}), which shows how strongly each frequency is present in
+the signal. A regular heartbeat appears as a peak, and the frequency of that
+peak multiplied by 60 gives beats per minute. The signal was zero-padded to
+eight times its length, which interpolates the spectrum so the position of the
+peak can be read more finely, although it adds no new information. The search
+was limited to 40 to 200\,bpm. The upper limit is close to the maximum heart
+rate of a young adult~\cite{tanaka2001} and the lower limit allows for the slow
+resting rates seen in trained people~\cite{dsouza2014}. This range also excludes
+the remaining drift at low frequencies and noise at high frequencies. The
+largest peak in the range was taken, because the smaller peak near 111\,bpm in
+Figure~\ref{fig:spectrum} is a harmonic at twice the heart rate, not a separate
+heartbeat.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.82\textwidth]{signal_spectrum.png}
+  \caption{Frequency spectrum of the detrended signal. The shaded region is the
+  40 to 200\,bpm search band and the dashed line marks the peak at 55.6\,bpm.}
+  \label{fig:spectrum}
+\end{figure}
+
+The FFT gave a heart rate of 55.6\,bpm. As a check, the beats were also counted
+directly in the time domain with \texttt{scipy.signal.find\_peaks}
+(Figure~\ref{fig:peaks}). A minimum spacing between peaks and a minimum
+prominence were set so that the small notch on each rising edge was not counted
+as a beat. This found 27 beats and a heart rate of 55.5\,bpm. The FFT, peak
+counting and the visual estimate all agree. The first two work in different
+ways, so their agreement is good evidence that the result is correct. The
+recording is only 30.4\,s long, which limits the frequency resolution to about
+2\,bpm, so the heart rate is reported as $56 \pm 1$\,bpm. This is a plausible
+value for a healthy adult at rest.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.82\textwidth]{signal_peaks.png}
+  \caption{Detrended signal with the 27 detected beats marked.}
+  \label{fig:peaks}
+\end{figure}
+
+Three things could make the result wrong. A moving finger changes the signal in
+ways unrelated to the pulse. A shorter recording would reduce the resolution
+further. A method that selected the harmonic would report about 111\,bpm, double
+the true value. The FFT also gives only one average rate for the whole
+recording, while the time between beats varied from 1.00 to 1.23\,s. A longer
+recording, a band-pass filter in place of the linear detrend, keeping the finger
+still, and repeating the FFT over a sliding window to follow changes in heart
+rate would all improve the estimate.
