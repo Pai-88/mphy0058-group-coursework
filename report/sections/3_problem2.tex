@@ -1,4 +1,87 @@
 \section{Problem 2: Heart rate from the video}
 
-\todo{Steps taken, the reason for each decision, the plot of mean grayscale
-value against time, the heart rate result, and what it means.}
+The video shows a fingertip pressed over a phone camera lens~\cite{scully2012}. With each
+heartbeat the volume of blood in the fingertip changes, which changes how much light
+reaches the camera~\cite{allen2007}, so the brightness of each frame should rise and fall
+with the pulse. We therefore reduced each frame to one number, its mean grayscale value,
+and analysed the result in the same way as the signal in Problem 1.
+
+OpenCV stores each frame with three colour channels in the order blue, green, red. We
+converted each frame to grayscale with \texttt{cv2.cvtColor(frame, cv2.COLOR\_BGR2GRAY)},
+which gives each pixel the weighted sum $0.299R + 0.587G + 0.114B$, the equation OpenCV
+uses to convert a colour image to grayscale~\cite{opencv_color}. Each pixel then holds a
+whole number from 0 (black) to 255 (white). Each frame is $1920 \times 1080$ pixels, so it
+contains $N = 2\,073\,600$ pixels. We found the mean grayscale value of each frame by
+adding the values of all its pixels and dividing by the number of pixels,
+$\bar{I} = \frac{1}{N}\sum_{i=1}^{N} I_i$, using NumPy's \texttt{mean()}. We used the mean
+rather than the maximum because each pixel has random noise from the camera sensor, and
+averaging $N$ pixels reduces this noise by up to a factor of $\sqrt{N}$ (about 1\,400
+here). The pulse, on the other hand, changes every pixel in the same way, so it is kept.
+The maximum depends on a single pixel, so it keeps all of that pixel's noise, can be stuck
+at 255 if the pixel saturates, and can only change in whole grey levels, while the pulse
+only changes the brightness by a few levels (Figure~\ref{fig:grayscale}).
+
+We opened the video with \texttt{cv2.VideoCapture} from OpenCV and read its frame rate with
+\texttt{video.get(cv2.CAP\_PROP\_FPS)}. The frames were read one at a time in a while loop
+with \texttt{video.read()}, which returns a flag that is \texttt{False} once there are no
+frames left. We stopped on this flag rather than looping up to the frame count stored in
+the file, because that count can be wrong for some video formats. The file was then closed
+with \texttt{video.release()}.
+
+The time of each frame is its frame number divided by the frame rate ($t = n/f_s$), in
+seconds; the recording is about 62\,s long. Figure~\ref{fig:grayscale} shows the mean
+grayscale value against time. It rises and falls regularly, a little faster than once per
+second, and also drifts down by about 10 grayscale levels. The drift is not from the
+heartbeat; it may come from the finger slowly changing its pressure or the camera
+adjusting its exposure. Counting by eye gave about 60 cycles between 10 and 60\,s, or about
+72\,bpm, a rough value to check the later results against.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.6\textwidth]{mean_grayscale_intensity.png}
+  \caption{Mean grayscale value of each video frame against time.}
+  \label{fig:grayscale}
+\end{figure}
+
+To find the heart rate we used the same steps as in Problem 1. We removed the straight-line
+trend with \texttt{scipy.signal.detrend}, because the drift is larger than the pulse and
+its low-frequency energy could spread into the heart rate band. We multiplied the signal by
+a Hann window (\texttt{numpy.hanning}) because the video starts and stops part-way through
+a beat~\cite{harris1978}, added zeros until it was eight times longer to read the peak
+position more finely, and took the FFT with \texttt{numpy.fft.rfft}. We then took the
+largest peak between 40 and 200\,bpm, the same band as in Problem 1. No band-pass filter
+was needed, because after detrending the pulse is clearly the largest part of the signal in
+this band (Figure~\ref{fig:video_spectrum}).
+
+The FFT peak was at 1.192\,Hz, or 71.5\,bpm. Because the video is about 62\,s long, the FFT
+can separate rates about 0.97\,bpm apart, twice as fine as in Problem 1. The smaller peak
+near 143\,bpm in Figure~\ref{fig:video_spectrum} is twice the heart rate, so it is a
+harmonic, and the peaks below 15\,bpm are leftover drift outside the search band.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\textwidth]{problem2_fft_spectrum.png}
+  \caption{Frequency spectrum of the detrended grayscale signal. The shaded region is the
+  40 to 200\,bpm search band and the dashed line marks the peak at 71.5\,bpm.}
+  \label{fig:video_spectrum}
+\end{figure}
+
+As a second method, we counted the beats with \texttt{scipy.signal.find\_peaks} on the
+detrended signal, using the same settings as in Problem 1: peaks at least 0.3\,s apart (the
+gap at 200\,bpm) and standing out by at least 0.5 standard deviations. This found 73 beats
+(Figure~\ref{fig:video_peaks}), and the average time between them gave 71.9\,bpm. The beat
+heights rise and fall slowly, which the straight-line detrend cannot remove, but each beat
+still stands out and appears to be marked once.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\textwidth]{problem2_peak_detection.png}
+  \caption{Detrended grayscale signal with the 73 detected beats marked.}
+  \label{fig:video_peaks}
+\end{figure}
+
+The FFT gave 71.5\,bpm and counting peaks gave 71.9\,bpm. Both agree with the count by eye
+and differ by less than the 0.97\,bpm the FFT can separate, so we report the heart rate in
+the video as about 72\,bpm, a typical resting rate for an adult. This is higher than the
+56\,bpm in Problem 1; Section~4 compares the two. With no reference such as an ECG, the
+agreement shows the methods are consistent, not that they are accurate.
