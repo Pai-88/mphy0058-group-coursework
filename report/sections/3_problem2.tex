@@ -4,7 +4,7 @@ The video shows a fingertip pressed over a phone camera lens~\cite{scully2012}. 
 heartbeat the volume of blood in the fingertip changes, which changes how much light
 reaches the camera~\cite{allen2007}, so the brightness of each frame should rise and fall
 with the pulse. We therefore reduced each frame to one number, its mean grayscale value,
-and analysed the result in the same way as the signal in Problem 1.
+and analysed the result without the band-pass filter.
 
 OpenCV stores each frame with three colour channels in the order blue, green, red. We
 converted each frame to grayscale with \texttt{cv2.cvtColor(frame, cv2.COLOR\_BGR2GRAY)},
@@ -16,7 +16,7 @@ adding the values of all its pixels and dividing by the number of pixels,
 $\bar{I} = \frac{1}{N}\sum_{i=1}^{N} I_i$, using NumPy's \texttt{mean()}. We used the mean
 rather than the maximum because each pixel has random noise from the camera sensor, and
 averaging $N$ pixels reduces this noise by up to a factor of $\sqrt{N}$ (about 1\,400
-here). The pulse, on the other hand, changes every pixel in the same way, so it is kept.
+here). The pulse, on the other hand, changes in a similar way, so it is kept.
 The maximum depends on a single pixel, so it keeps all of that pixel's noise, can be stuck
 at 255 if the pixel saturates, and can only change in whole grey levels, while the pulse
 only changes the brightness by a few levels (Figure~\ref{fig:grayscale}).
