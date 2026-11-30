@@ -23,8 +23,7 @@ trend (\texttt{scipy.signal.detrend}) and then used a second-order Butterworth b
 filter from 0.5 to 5\,Hz (\texttt{scipy.signal.butter}). This keeps 30 to 300\,bpm, so it
 keeps the pulse and removes the slow drift and fast noise. We ran the filter forwards and
 backwards (\texttt{scipy.signal.sosfiltfilt}) so that it did not move the beats in time.
-All of the steps are in one function, \texttt{estimate\_heart\_rate}, so we could also use
-it on the video.
+All of the steps are in one function, \texttt{estimate\_heart\_rate}.
 
 We found the heart rate with a Fast Fourier Transform (\texttt{numpy.fft.rfft}), which
 shows how much of each frequency is in the signal. A regular heartbeat shows up as a peak,
@@ -56,9 +55,7 @@ The FFT gave 55.6\,bpm. Counting found 27 beats and gave 55.5\,bpm. Both match t
 eye. Because the recording is only 30.4\,s long, the FFT can only separate rates about
 2\,bpm apart, and the time between beats varied from 0.97 to 1.20\,s, so we report the
 average as about 56\,bpm. The heart rate also went up during the recording. The first half
-gave 53.2\,bpm (FFT) and 53.8\,bpm (peaks), and the second half gave 57.1 and 56.9\,bpm. An
-average of 56\,bpm can be normal, since trained people have lower resting
-rates~\cite{doyen2019}, but we know nothing about this person.
+gave 53.2\,bpm (FFT) and 53.8\,bpm (peaks), and the second half gave 57.1 and 56.9\,bpm.
 
 \begin{figure}[h]
   \centering
@@ -69,7 +66,9 @@ rates~\cite{doyen2019}, but we know nothing about this person.
 
 We then changed each setting in turn to see if it affected the answer. Using a different
 filter, or no filter, changed both results by less than 0.1\,bpm, because the signal is
-clean and the drift is below the range we searched. Adding no zeros or only doubling the
+clean and the drift is below the range we searched. The filter is therefore not needed to
+get the answer here. We kept it because it flattens the baseline and removes fast noise,
+which makes counting beats safer on a noisier signal. Adding no zeros or only doubling the
 length gave 55.1\,bpm, leaving out the Hann window gave 55.4\,bpm, and lowering the peak
 threshold to 0.1 or 0.2 counted one extra peak at the start and gave 55.2\,bpm. These
 changes are all smaller than the 2\,bpm we can separate.
