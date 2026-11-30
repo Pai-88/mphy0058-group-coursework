@@ -1,5 +1,48 @@
 \section{Introduction}
 
-\todo{Short introduction to measuring heart rate with optical sensors and phone
-cameras, with citations.  Add each source to references.bib and cite it with 
-\texttt{\textbackslash cite\{key\}}.}
+Heart rate is one of the most fundamental vital signs in medicine. In clinical practice
+it is measured with an ECG or a pulse oximeter, both of which are specialized equipment
+that are not available everywhere. Phone cameras, however, are relatively cheap and
+accessible, which makes them an ideal way to collect the same information. This report
+develops and tests Python methods that estimate the heart rate from an optical sensor
+and from a phone camera video, as part of a plan to improve patient well-being through
+image and signal processing.
+
+Both methods rely on photoplethysmography (PPG), a simple and affordable optical
+technique that detects changes in blood volume in a `microvascular bed of
+tissues'~\cite{allen2007}. This is done by a light source that shines on the skin and a
+photodetector that measures the amount of light reflected back. The resulting signal
+from the photodetector has an AC component, caused by the change in blood volume with
+each heartbeat, as well as, a DC component that slowly changes with breathing and other
+slower processes. The AC component typically has its fundamental frequency at around
+1\,Hz, which is set by the heart rate~\cite{allen2007}. This means that the heart rate
+can be found from the dominant frequency of the signal, which is how many wearable
+devices estimate it, once noise has been removed~\cite{charlton2022}.
+
+PPG can also be recorded with a camera, either in contact with the skin or from a
+distance~\cite{charlton2022}. Scully et al. recorded video of a fingertip resting on a
+phone camera with the flash turned on, and average a patch of pixels in each frame to
+obtain the pulse signal. The heart rate that they measured agreed closely to the ECG
+reading that was taken simultaneously~\cite{scully2012}. Verkruysse et al. used an
+ordinary consumer camera to record PPG from a subject's face using ambient light, and
+found the heart rate from the Fast Fourier Transform (FFT) of the average pixel value in
+a region of each frame~\cite{verkruysse2008}.
+
+The evidence on accuracy is promising but limited, as a 2024 review of 10 studies found
+that the heart rate from a fingertip on a phone camera agreed well with an ECG reading,
+with correlations ranging from 0.98 to 1, but these studies were small and carried out
+in highly controlled conditions. The same review also acknowledges that smartphone PPG
+avoids the cost of additional devices, which would typically be unavailable to less
+privileged groups~\cite{mather2024}. However, in a clinical comparison of four apps on
+108 patients, apps using fingertip contact were more accurate than those using the face,
+yet some apps differed from the ECG by more than 20 beats per minute (bpm) in over 20\%
+of measurements~\cite{coppetti2017}. This shows the processing method matters as much as
+the hardware, as the apps running on the same phones gave different results.
+
+In this report we estimate heart rate from two signals. In Problem 1 we analyse a 30
+second long recording of the intensity of the light reflected from a finger, from an
+optical sensor. In Problem 2 we extract the mean grayscale intensity of each frame of a
+one minute long video of a finger placed on a phone camera. In both cases we use the FFT
+to find the dominant frequency of the signal and convert it into beats per minute. We
+will also evaluate how reliable each estimate is, discuss the main sources of error, and
+suggest how the methods could be improved.
