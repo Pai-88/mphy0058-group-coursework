@@ -1,76 +1,81 @@
 \section{Problem 1: Heart rate from the optical sensor signal}
 
-The data are a recording of light reflected from a finger, an optical technique
-known as photoplethysmography~\cite{allen2007}. The file was loaded with
-\texttt{pandas.read\_csv}, with the column names set manually because it has no
-header row. It contains 913 samples over 30.4\,s, a sampling rate of about
-30\,Hz. The time step varies slightly (0.033 to 0.034\,s) because the timestamps
-are rounded, so the signal was treated as uniformly sampled at the mean rate.
-Figure~\ref{fig:signal} shows the signal against time. It is a wave that rises
-and falls about once per second, which suggests a heart rate close to 60\,bpm.
-Counting the beats by eye gives 26 beat intervals in 28.1\,s, or about 55 to
+The data are a recording of light reflected from a finger, known as
+photoplethysmography~\cite{allen2007}. The file has no header row, so the columns were
+named when it was loaded with \texttt{pandas.read\_csv}. It has 913 samples over
+30.4\,s, which is about 30 samples per second. The time step changes slightly (0.033 to
+0.034\,s) because the times are rounded, so we treated the samples as evenly spaced.
+Figure~\ref{fig:signal} shows the signal. It rises and falls about once per second, so
+we expected a heart rate near 60\,bpm. Counting by eye gave 26 beat intervals in 28.1\,s, or 55 to
 56\,bpm.
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.82\textwidth]{signal_vs_time.png}
+  \includegraphics[width=0.9\textwidth]{signal_vs_time.png}
   \caption{Optical sensor signal against time.}
   \label{fig:signal}
 \end{figure}
 
-Figure~\ref{fig:signal} also shows that the baseline of the signal drifts
-downward during the first 5\,s. This drift is not caused by the heartbeat.
-Because it changes slowly, it adds low-frequency content that could be mistaken
-for the pulse, so it was removed with a linear detrend
-(\texttt{scipy.signal.detrend}) before the frequency analysis. A Hann window
-(\texttt{numpy.hanning}) was then applied, because the recording starts and ends
-part-way through a beat and this causes spectral leakage~\cite{harris1978}.
+The signal also slides down during the first 5\,s (Figure~\ref{fig:signal}), which is not
+caused by the heartbeat. There are small sudden steps about once a second, just after
+each whole second, which are probably from the recording. We removed the straight-line
+trend (\texttt{scipy.signal.detrend}) and then used a second-order Butterworth band-pass
+filter from 0.5 to 5\,Hz (\texttt{scipy.signal.butter}). This keeps 30 to 300\,bpm, so it
+keeps the pulse and removes the slow drift and fast noise. We ran the filter forwards and
+backwards (\texttt{scipy.signal.sosfiltfilt}) so that it did not move the beats in time.
+All of the steps are in one function, \texttt{estimate\_heart\_rate}, so we could also use
+it on the video.
 
-The heart rate was found with a Fast Fourier Transform
-(\texttt{numpy.fft.rfft}), which shows how strongly each frequency is present in
-the signal. A regular heartbeat appears as a peak, and the frequency of that
-peak multiplied by 60 gives beats per minute. The signal was zero-padded to
-eight times its length, which interpolates the spectrum so the position of the
-peak can be read more finely, although it adds no new information. The search
-was limited to 40 to 200\,bpm. The upper limit is close to the maximum heart
-rate of a young adult~\cite{tanaka2001} and the lower limit allows for the slow
-resting rates seen in trained people~\cite{dsouza2014}. This range also excludes
-the remaining drift at low frequencies and noise at high frequencies. The
-largest peak in the range was taken, because the smaller peak near 111\,bpm in
-Figure~\ref{fig:spectrum} is a harmonic at twice the heart rate, not a separate
-heartbeat.
+We found the heart rate with a Fast Fourier Transform (\texttt{numpy.fft.rfft}), which
+shows how much of each frequency is in the signal. A regular heartbeat shows up as a peak,
+and the frequency of the peak times 60 is the heart rate. The recording starts and stops
+part-way through a beat, which spreads energy into other frequencies, so we used a Hann
+window (\texttt{numpy.hanning}) to fade the ends to zero~\cite{harris1978}. We also added
+zeros to the end until it was eight times longer, which lets us read the peak position
+more finely but adds no new information. We took the largest peak between 40 and 200\,bpm.
+The top of this range is close to the predicted maximum for a young
+adult~\cite{tanaka2001}, and the bottom leaves room for the low resting rates seen in
+endurance athletes~\cite{doyen2019}. The smaller peaks near 105 and 113\,bpm in
+Figure~\ref{fig:spectrum} are close to twice the heart rate, so they are probably
+harmonics.
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.82\textwidth]{signal_spectrum.png}
-  \caption{Frequency spectrum of the detrended signal. The shaded region is the
+  \includegraphics[width=0.9\textwidth]{signal_spectrum.png}
+  \caption{Frequency spectrum of the filtered signal. The shaded region is the
   40 to 200\,bpm search band and the dashed line marks the peak at 55.6\,bpm.}
   \label{fig:spectrum}
 \end{figure}
 
-The FFT gave a heart rate of 55.6\,bpm. As a check, the beats were also counted
-directly in the time domain with \texttt{scipy.signal.find\_peaks}
-(Figure~\ref{fig:peaks}). A minimum spacing between peaks and a minimum
-prominence were set so that the small notch on each rising edge was not counted
-as a beat. This found 27 beats and a heart rate of 55.5\,bpm. The FFT, peak
-counting and the visual estimate all agree. The first two work in different
-ways, so their agreement is good evidence that the result is correct. The
-recording is only 30.4\,s long, which limits the frequency resolution to about
-2\,bpm, so the heart rate is reported as $56 \pm 1$\,bpm. This is a plausible
-value for a healthy adult at rest.
+As a second method, we counted the beats directly with
+\texttt{scipy.signal.find\_peaks} (Figure~\ref{fig:peaks}). Peaks had to be at least 0.3\,s
+apart, which is the gap at 200\,bpm, and stand out by at least 0.5 standard deviations, so
+that small bumps were not counted. The average time between peaks gives the heart rate.
+
+The FFT gave 55.6\,bpm. Counting found 27 beats and gave 55.5\,bpm. Both match the count by
+eye. Because the recording is only 30.4\,s long, the FFT can only separate rates about
+2\,bpm apart, and the time between beats varied from 0.97 to 1.20\,s, so we report the
+average as about 56\,bpm. The heart rate also went up during the recording. The first half
+gave 53.2\,bpm (FFT) and 53.8\,bpm (peaks), and the second half gave 57.1 and 56.9\,bpm. An
+average of 56\,bpm can be normal, since trained people have lower resting
+rates~\cite{doyen2019}, but we know nothing about this person.
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.82\textwidth]{signal_peaks.png}
-  \caption{Detrended signal with the 27 detected beats marked.}
+  \includegraphics[width=0.9\textwidth]{signal_peaks.png}
+  \caption{Filtered signal with the 27 detected beats marked.}
   \label{fig:peaks}
 \end{figure}
 
-Three things could make the result wrong. A moving finger changes the signal in
-ways unrelated to the pulse. A shorter recording would reduce the resolution
-further. A method that selected the harmonic would report about 111\,bpm, double
-the true value. The FFT also gives only one average rate for the whole
-recording, while the time between beats varied from 1.00 to 1.23\,s. A longer
-recording, a band-pass filter in place of the linear detrend, keeping the finger
-still, and repeating the FFT over a sliding window to follow changes in heart
-rate would all improve the estimate.
+We then changed each setting in turn to see if it affected the answer. Using a different
+filter, or no filter, changed both results by less than 0.1\,bpm, because the signal is
+clean and the drift is below the range we searched. Adding no zeros or only doubling the
+length gave 55.1\,bpm, leaving out the Hann window gave 55.4\,bpm, and lowering the peak
+threshold to 0.1 or 0.2 counted one extra peak at the start and gave 55.2\,bpm. These
+changes are all smaller than the 2\,bpm we can separate.
+
+The answer could be wrong if the finger moves, if the recording is too short, or if a
+harmonic is stronger than the real rate, which could make the result double. We had no
+reference measurement, so the methods agreeing shows they are consistent but not that they
+are accurate. A longer recording with the finger held still, and comparing with an ECG,
+would help.
