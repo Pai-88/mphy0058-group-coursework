@@ -5,11 +5,14 @@ MPHY0058 Introduction to Programming in Biomedical Engineering, group coursework
 We estimate a person's heart rate in Python from two recordings of a finger:
 
 1. **Optical sensor:** a 30 s signal of the light reflected from a finger
+
+   ![Problem 1: the beats are found one by one, then the FFT peak gives the heart rate](figures/pulse_beats.gif)
+
 2. **Phone camera:** a 62 s video of a finger on the lens
 
-The full explanation is in [`report/report.pdf`](report/report.pdf).
+   ![Problem 2: the mean grayscale of each video frame, the beats found one by one, then the FFT peak](figures/pulse_beats_video.gif)
 
-![Problem 1: the beats are found one by one, then the FFT peak gives the heart rate](figures/pulse_beats.gif)
+The full explanation is in [`report/report.pdf`](report/report.pdf).
 
 ## Results
 
@@ -37,7 +40,7 @@ In each problem the two methods are consistent. There was no reference measureme
 | `grayscale_task.ipynb` | Problem 2: finger video |
 | `greyscale_comparison.ipynb` | Comparison of OpenCV and scikit-image grayscale |
 | `data/` | Input data |
-| `figures/` | Figures made by the notebooks, the pipeline diagram and the animation above |
+| `figures/` | Figures made by the notebooks, the pipeline diagram and the two animations above |
 | `report/` | Report PDF and its LaTeX source |
 
 ## How to run
