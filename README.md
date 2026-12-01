@@ -25,10 +25,14 @@ In each problem the two methods are consistent. There was no reference measureme
 
 ## Method
 
-![Steps of the Problem 1 method](figures/problem1_pipeline.png)
-
 - **Problem 1** removes the straight-line trend, applies a 0.5 to 5 Hz Butterworth band-pass filter, then uses both methods below.
+
+  ![Steps of the Problem 1 method](figures/problem1_pipeline.png)
+
 - **Problem 2** reduces each video frame to its mean grayscale value, removes the straight-line trend, then uses both methods below.
+
+  ![Steps of the Problem 2 method](figures/problem2_pipeline.png)
+
 - **FFT:** Hann window, zeros added, then the largest peak between 40 and 200 bpm.
 - **Counting beats:** find the peaks and use the average time between them.
 
@@ -40,7 +44,7 @@ In each problem the two methods are consistent. There was no reference measureme
 | `grayscale_task.ipynb` | Problem 2: finger video |
 | `greyscale_comparison.ipynb` | Comparison of OpenCV and scikit-image grayscale |
 | `data/` | Input data |
-| `figures/` | Figures made by the notebooks, the pipeline diagram and the two animations above |
+| `figures/` | Figures made by the notebooks, the two pipeline diagrams and the two animations above |
 | `report/` | Report PDF and its LaTeX source |
 
 ## How to run
