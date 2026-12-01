@@ -18,7 +18,7 @@ OpenCV stores each frame with three colour channels in the order blue, green, re
 converted each frame to grayscale with \texttt{cv2.cvtColor(frame, cv2.COLOR\_BGR2GRAY)},
 which gives each pixel the weighted sum $0.299R + 0.587G + 0.114B$, the equation OpenCV
 uses to convert a colour image to grayscale~\cite{opencv_color}. Each pixel then holds a
-whole number from 0 (black) to 255 (white). Each frame is $1920 \times 1080$ pixels, so it
+whole number from 0 (black) to 255 (white). Each frame is $1080 \times 1920$ pixels, so it
 contains $N = 2\,073\,600$ pixels. We found the mean grayscale value of each frame by
 adding the values of all its pixels and dividing by the number of pixels,
 $\bar{I} = \frac{1}{N}\sum_{i=1}^{N} I_i$, using NumPy's \texttt{mean()}. We used the mean
