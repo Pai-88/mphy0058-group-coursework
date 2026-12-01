@@ -1,23 +1,70 @@
-# MPHY0058 Group Coursework: Heart Rate from Signals and Video
+# Heart Rate from an Optical Sensor and a Phone Camera
 
-Group 27
+MPHY0058 Introduction to Programming in Biomedical Engineering, group coursework, **Group 27**
 
-Estimates heart rate from:
+We estimate a person's heart rate in Python from two recordings of a finger:
 
-1. an optical sensor recording of light reflected from a finger
-2. a video of a finger placed on a camera lens
+1. **Optical sensor:** a 30 s signal of the light reflected from a finger
+2. **Phone camera:** a 62 s video of a finger on the lens
 
-## Contents
+The full explanation is in [`report/report.pdf`](report/report.pdf).
 
-- `heart_rate.ipynb`: Problem 1, optical sensor signal
-- `grayscale_task.ipynb`: Problem 2, video
-- `data/`: input data
-- `figures/`: plots used in the report
-- `report/`: report source and PDF
+## Results
+
+| Recording | FFT | Counting beats | Reported |
+|---|---|---|---|
+| Problem 1: optical sensor | 55.6 bpm | 55.5 bpm (27 beats) | about 56 bpm |
+| Problem 2: finger video | 71.5 bpm | 71.9 bpm (73 beats) | about 72 bpm |
+
+In each problem the two methods are consistent. There was no reference measurement, such as an ECG, so this does not show how accurate they are.
+
+## Method
+
+![Steps of the Problem 1 method](figures/problem1_pipeline.png)
+
+- **Problem 1** removes the straight-line trend, applies a 0.5 to 5 Hz Butterworth band-pass filter, then uses both methods below.
+- **Problem 2** reduces each video frame to its mean grayscale value, removes the straight-line trend, then uses both methods below.
+- **FFT:** Hann window, zeros added, then the largest peak between 40 and 200 bpm.
+- **Counting beats:** find the peaks and use the average time between them.
+
+## Files
+
+| Path | Contents |
+|---|---|
+| `heart_rate.ipynb` | Problem 1: optical sensor |
+| `grayscale_task.ipynb` | Problem 2: finger video |
+| `greyscale_comparison.ipynb` | Comparison of OpenCV and scikit-image grayscale |
+| `data/` | Input data |
+| `figures/` | Figures made by the notebooks, and the pipeline diagram |
+| `report/` | Report PDF and its LaTeX source |
 
 ## How to run
 
-1. Download `data.zip` from the module Moodle page.
-2. Put `video_of_finger.MOV` in `data/` (it is too large to store on GitHub).
-3. Install Python with `numpy`, `pandas`, `scipy`, `matplotlib`, `opencv-python` and `jupyter`.
-4. Open a notebook and choose Run All.
+1. Clone the repository.
+
+   ```bash
+   git clone https://github.com/Pai-88/mphy0058-group-coursework.git
+   ```
+
+2. Download `data.zip` from the module Moodle page and put **`video_of_finger.MOV`** in `data/`. It is 118 MB, which is over GitHub's 100 MB limit, so it is not in this repository. The sensor data, `heart_beat_signal.csv`, is already there.
+
+3. Install the packages.
+
+   ```bash
+   pip install numpy scipy pandas matplotlib opencv-python scikit-image jupyter
+   ```
+
+4. Open a notebook from the top folder of the repository and choose **Run All**. Figures are saved to `figures/`.
+
+Tested with Python 3.14, NumPy 2.5, SciPy 1.18, pandas 3.1, Matplotlib 3.11 and OpenCV 5.1.
+
+## Group members
+
+| Name | GitHub |
+|---|---|
+| Paing Hein Htet | [Pai-88](https://github.com/Pai-88) |
+| Susanna Law | [susannalaw](https://github.com/susannalaw) |
+| Sina Ahani | [prince-of-pars](https://github.com/prince-of-pars) |
+| Soby Elankeeran | [Sobyyyy](https://github.com/Sobyyyy) |
+| Sam Mueller Canonico | [sammuellercanonico](https://github.com/sammuellercanonico) |
+| Jucheol Lee | [wawadddd](https://github.com/wawadddd) |
