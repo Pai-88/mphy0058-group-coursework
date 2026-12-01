@@ -9,6 +9,8 @@ We estimate a person's heart rate in Python from two recordings of a finger:
 
 The full explanation is in [`report/report.pdf`](report/report.pdf).
 
+![Problem 1: the beats are found one by one, then the FFT peak gives the heart rate](figures/pulse_beats.gif)
+
 ## Results
 
 | Recording | FFT | Counting beats | Reported |
@@ -35,7 +37,7 @@ In each problem the two methods are consistent. There was no reference measureme
 | `grayscale_task.ipynb` | Problem 2: finger video |
 | `greyscale_comparison.ipynb` | Comparison of OpenCV and scikit-image grayscale |
 | `data/` | Input data |
-| `figures/` | Figures made by the notebooks, and the pipeline diagram |
+| `figures/` | Figures made by the notebooks, the pipeline diagram and the animation above |
 | `report/` | Report PDF and its LaTeX source |
 
 ## How to run
