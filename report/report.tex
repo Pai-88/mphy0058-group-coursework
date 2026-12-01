@@ -4,6 +4,7 @@
 \usepackage{graphicx}
 \usepackage{caption}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{microtype}
 \usepackage{parskip}
 \usepackage{xcolor}
@@ -26,16 +27,17 @@
   {\Large\bfseries MPHY0058 Group Coursework: Signal and Image Processing}\\[6pt]
   {\large Measuring heart rate from an optical sensor and a camera}\\[4pt]
   {\large Group 27}\\[10pt]
-  \begin{tabular}{ll}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}p{3.6cm}>{\raggedright\arraybackslash}p{7.4cm}}
     \toprule
-    Name & GitHub username \\
+    Name & GitHub username & Contribution \\
     \midrule
-    Paing Hein Htet & \texttt{Pai-88} \\
-    Susanna Law & \texttt{susannalaw} \\
-    Sina Ahani & \texttt{prince-of-pars} \\
-    Soby Elankeeran & \texttt{Sobyyyy} \\
-    Sam Mueller Canonico & \texttt{sammuellercanonico} \\
-    Jucheol Lee & \texttt{wawadddd} \\
+    Paing Hein Htet & \texttt{Pai-88} & Set up the repository; Problem 1 code, figures and report section; README; assembled and checked the report \\
+    Susanna Law & \texttt{susannalaw} & Greyscale comparison notebook (OpenCV and scikit-image) and report subsection \\
+    Sina Ahani & \texttt{prince-of-pars} & Problem 2 method write-up in the report \\
+    Soby Elankeeran & \texttt{Sobyyyy} & Introduction and literature review \\
+    Sam Mueller Canonico & \texttt{sammuellercanonico} & Problem 2 code (video to mean greyscale, FFT and peak counting) and figures \\
+    Jucheol Lee & \texttt{wawadddd} & Evaluation section (Section 4), first draft \\
     \bottomrule
   \end{tabular}\\[8pt]
   Repository: \url{https://github.com/Pai-88/mphy0058-group-coursework}
