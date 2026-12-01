@@ -1,4 +1,33 @@
 \section{Evaluation and improvements}
 
-\todo{Compare the two results, discuss sources of error in the heart-rate
-estimates, and suggest improvements to the method.}
+In Problem 1, counting by eye gave 26 beat intervals in 28.1\,s, or 55.5\,bpm. The FFT gave
+55.6\,bpm and peak counting gave 55.5\,bpm. In Problem 2, the FFT gave 71.5\,bpm and peak
+counting gave 71.9\,bpm from 73 beats in the 61.8\,s video, which agrees with the rough
+count by eye of about 72\,bpm. In both problems the two methods differ by less than
+0.5\,bpm, so they are consistent. The two recordings give different rates (about 56 and
+72\,bpm) because they are different recordings, and possibly different people or
+conditions. Problem 1 was already a measured signal, whereas Problem 2 first had to be
+turned into a signal by converting each frame to one grayscale value. There was no
+reference measurement such as an ECG, so these results show that the methods agree, but
+not how accurate they are.
+
+The FFT cannot separate rates closer than about 1\,bpm in Problem 2 and 2\,bpm in
+Problem 1, because the resolution is 60 divided by the recording length. Adding zeros
+makes the peak easier to read but gives no new information. The FFT also averages over the
+whole recording, so it hides changes during it: in Problem 1 the time between beats varied
+from 0.97 to 1.20\,s, and the two halves gave different rates (Section~2). Plotting the
+beat intervals against time would show unusual intervals. A missed or extra beat would
+appear as one interval that is much too long or too short, and could be checked against
+the original signal. The detrending removed the baseline drop and the Hann window reduced
+spectral leakage, but some unwanted changes could remain.
+
+In the video, the mean grayscale value falls slowly during the recording
+(Figure~\ref{fig:grayscale}). The finger moving, a change in finger pressure on the lens
+or a change in ambient light could all change the brightness and the pulse amplitude, and
+so could add error to the rate, although we did not test which of these happened.
+
+The video method could be improved by supporting the finger so that it cannot move, and by
+using an area of the finger that is evenly lit. Averaging over that area would reduce the
+effect of shadows and reflections, although a smaller area means fewer pixels and less
+noise reduction. A longer recording would make the frequency spacing finer, and comparing
+with an ECG or pulse oximeter would show how accurate the estimates are.
