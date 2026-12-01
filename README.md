@@ -40,11 +40,9 @@ In each problem the two methods are consistent. There was no reference measureme
 
 | Path | Contents |
 |---|---|
-| `heart_rate.ipynb` | Problem 1: optical sensor |
-| `grayscale_task.ipynb` | Problem 2: finger video |
-| `greyscale_comparison.ipynb` | Comparison of OpenCV and scikit-image grayscale |
+| `heart_rate.ipynb` | All the code: Problem 1 (optical sensor), Problem 2 (finger video) and the OpenCV and scikit-image grayscale comparison |
 | `data/` | Input data |
-| `figures/` | Figures made by the notebooks, the two pipeline diagrams and the two animations above |
+| `figures/` | Figures made by the notebook, and the two pipeline diagrams and two animations shown above |
 | `report/` | Report PDF and its LaTeX source |
 
 ## How to run
@@ -63,7 +61,7 @@ In each problem the two methods are consistent. There was no reference measureme
    pip install numpy scipy pandas matplotlib opencv-python scikit-image jupyter
    ```
 
-4. Open a notebook from the top folder of the repository and choose **Run All**. Figures are saved to `figures/`.
+4. Open `heart_rate.ipynb` from the top folder of the repository and choose **Run All**. Figures are saved to `figures/`.
 
 Tested with Python 3.14, NumPy 2.5, SciPy 1.18, pandas 3.1, Matplotlib 3.11 and OpenCV 5.1.
 
