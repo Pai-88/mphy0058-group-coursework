@@ -4,7 +4,7 @@ The video shows a fingertip pressed over a phone camera lens~\cite{scully2012}. 
 heartbeat the volume of blood in the fingertip changes, which changes how much light
 reaches the camera~\cite{allen2007}, so the brightness of each frame should rise and fall
 with the pulse. We therefore reduced each frame to one number, its mean grayscale value,
-and analysed the result without the band-pass filter.
+and analysed the result in a similar way to the signal in Problem 1.
 
 OpenCV stores each frame with three colour channels in the order blue, green, red. We
 converted each frame to grayscale with \texttt{cv2.cvtColor(frame, cv2.COLOR\_BGR2GRAY)},
@@ -16,7 +16,7 @@ adding the values of all its pixels and dividing by the number of pixels,
 $\bar{I} = \frac{1}{N}\sum_{i=1}^{N} I_i$, using NumPy's \texttt{mean()}. We used the mean
 rather than the maximum because each pixel has random noise from the camera sensor, and
 averaging $N$ pixels reduces this noise by up to a factor of $\sqrt{N}$ (about 1\,400
-here). The pulse, on the other hand, changes in a similar way, so it is kept.
+here). The pulse, on the other hand, changes every pixel in a similar way, so it is kept.
 The maximum depends on a single pixel, so it keeps all of that pixel's noise, can be stuck
 at 255 if the pixel saturates, and can only change in whole grey levels, while the pulse
 only changes the brightness by a few levels (Figure~\ref{fig:grayscale}).
@@ -43,7 +43,7 @@ adjusting its exposure. Counting by eye gave about 60 cycles between 10 and 60\,
   \label{fig:grayscale}
 \end{figure}
 
-To find the heart rate we used the same steps as in Problem 1. We removed the straight-line
+To find the heart rate we used the same steps as in Problem 1, without the band-pass filter. We removed the straight-line
 trend with \texttt{scipy.signal.detrend}, because the drift is larger than the pulse and
 its low-frequency energy could spread into the heart rate band. We multiplied the signal by
 a Hann window (\texttt{numpy.hanning}) because the video starts and stops part-way through
