@@ -15,11 +15,13 @@ contains $N = 2\,073\,600$ pixels. We found the mean grayscale value of each fra
 adding the values of all its pixels and dividing by the number of pixels,
 $\bar{I} = \frac{1}{N}\sum_{i=1}^{N} I_i$, using NumPy's \texttt{mean()}. We used the mean
 rather than the maximum because each pixel has random noise from the camera sensor, and
-averaging $N$ pixels reduces this noise by up to a factor of $\sqrt{N}$ (about 1\,400
-here). The pulse, on the other hand, changes every pixel in a similar way, so it is kept.
-The maximum depends on a single pixel, so it keeps all of that pixel's noise, can be stuck
-at 255 if the pixel saturates, and can only change in whole grey levels, while the pulse
-only changes the brightness by a few levels (Figure~\ref{fig:grayscale}).
+averaging many pixels reduces it. The reduction is smaller than the $\sqrt{N}$ expected for
+independent noise, because neighbouring pixels share noise from demosaicing and video
+compression, but the mean is still much smoother than a single pixel. The pulse, on the
+other hand, changes every pixel in a similar way, so it is kept. The maximum depends on a
+single pixel, so it keeps all of that pixel's noise, could be stuck at 255 if the pixel
+saturates (it did not here, and it gave 71.3 bpm), and can only change in whole grey
+levels, while the pulse only changes the brightness by a few levels (Figure~\ref{fig:grayscale}).
 
 We opened the video with \texttt{cv2.VideoCapture} from OpenCV and read its frame rate with
 \texttt{video.get(cv2.CAP\_PROP\_FPS)}. The frames were read one at a time in a while loop
@@ -101,7 +103,7 @@ Then, the greyscale is calculated. This is done using openCV's cvtColor, which t
 \begin{figure}
 	\centering
 	\includegraphics[width=0.7\linewidth]{../figures/mean_grayscale_intensity_skimage}
-	\caption{}
+	\caption{Mean grayscale value of each frame using scikit-image's \texttt{rgb2gray}. The levels are lower than with OpenCV, but the heart rate is the same (71.5\,bpm).}
 	\label{fig:meangrayscaleintensityskimage}
 \end{figure}
   
