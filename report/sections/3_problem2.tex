@@ -4,7 +4,15 @@ The video shows a fingertip pressed over a phone camera lens~\cite{scully2012}. 
 heartbeat the volume of blood in the fingertip changes, which changes how much light
 reaches the camera~\cite{allen2007}, so the brightness of each frame should rise and fall
 with the pulse. We therefore reduced each frame to one number, its mean grayscale value,
-and analysed the result in a similar way to the signal in Problem 1.
+and analysed the result in a similar way to the signal in Problem 1. Figure~\ref{fig:pipeline2}
+shows all of the steps.
+
+\begin{figure}[!h]
+  \centering
+  \includegraphics[width=0.88\textwidth]{problem2_pipeline.png}
+  \caption{Steps of the Problem 2 method, with the Python functions used.}
+  \label{fig:pipeline2}
+\end{figure}
 
 OpenCV stores each frame with three colour channels in the order blue, green, red. We
 converted each frame to grayscale with \texttt{cv2.cvtColor(frame, cv2.COLOR\_BGR2GRAY)},
